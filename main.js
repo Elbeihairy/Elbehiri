@@ -216,12 +216,19 @@ addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 onScroll();
 
-/* ---------- the rock: the poster with depth, fog, embers and a walk to the light ---------- */
+/* ---------- the rock: the wide poster in three layers, the tall one with a depth map, fog, embers and a walk to the light ---------- */
 // two posters; L is the glowing crack above Shaykh Belal, where the rays start and the scroll leads
 const POSTER = { wide: { ratio: 2720 / 1530, light: [.495, .406] }, tall: { ratio: 1440 / 2720, light: [.4927, .3727] } };
 const FRAG = `
 precision highp float;
-uniform sampler2D img, dep;
+#ifdef LAYERED
+#define FAR behind
+#define RIM (1. - soft)
+#else
+#define FAR 1.
+#define RIM 1.
+#endif
+uniform sampler2D img, dep, fig;
 uniform vec2 res, mouse;
 uniform float t, p, IMG;
 uniform vec2 L;
@@ -240,15 +247,31 @@ float embers(vec2 v, float scale, float speed){
   float tw = .45 + .55 * sin(t*(1.5+r*3.) + r*40.);
   return smoothstep(.05*(.4+r), 0., length(f - o)) * tw;
 }
+#ifdef LAYERED
+// the wide poster comes as three real layers: rock (img), title (dep), speakers (fig). The camera walks between them
+vec2 sway(){ return mouse + .35*vec2(sin(t*.37), cos(t*.29)); }
+vec4 cut(sampler2D l, vec2 v, vec4 r){
+  v = (v - r.xy) / r.zw; vec2 i = step(0., v) * step(v, vec2(1.));
+  return texture2D(l, v) * i.x * i.y;
+}
+vec4 titleAt(vec2 v){ return cut(dep, L + (v - L)/(1. + p*.95) + vec2(0., p*p*.16) + sway()*vec2(.004, .003), vec4(0.343015, 0.092810, 0.336397, 0.318954)); }
+vec4 peopleAt(vec2 v){ return cut(fig, L + (v - L)/(1. + p*1.7) - vec2(0., p*p*.07) + sway()*vec2(.013, .008), vec4(0.108824, 0.408497, 0.753309, 0.591503)); }
+float mask(vec2 v){ return 1. - (1. - titleAt(v).a) * (1. - peopleAt(v).a); }
+#endif
 void main(){
   vec2 uv = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / res;
   vec2 s = uv * fit.xy + fit.zw;
+#ifdef LAYERED
+  float d = smoothstep(.1, .8, length((s - L) * vec2(1.2, 1.)));   // the rock closes in towards the sides
+  vec2 q = L + (s - L) / (1. + p*(.18 + .42*d)) - sway() * vec2(.009, .006) * (1. - d*.7);
+#else
   vec2 q = L + (s - L) / (1. + p * 1.1);
   float d = .5;
   for (int i=0;i<5;i++){                    // near rock rushes past, far rock barely moves
     d = texture2D(dep, wrap(q)).r;
     q = L + (s - L) / (1. + p * (.15 + 2.1*d)) + mouse * (d - .42) * vec2(.020, .014);
   }
+#endif
   vec3 c = texture2D(img, wrap(q)).rgb;
   float over = max(max(-q.x, q.x - 1.), 0.);
   c *= (1. - smoothstep(0., .16, over)) * (1. - smoothstep(0., .04, q.y - 1.));
@@ -256,25 +279,63 @@ void main(){
   vec2 a = (s - L) * vec2(IMG, 1.);
   float dist = length(a), ang = atan(a.y, a.x);
   float breathe = .8 + .2*sin(t*.7) + .12*sin(t*1.9);
+#ifdef LAYERED
+  vec4 ti = titleAt(s), pe = peopleAt(s);                  // colours arrive multiplied by their alpha
+  float soft = smoothstep(.1, .75, p);                     // the speakers go out of focus as they near the lens
+  if (soft > 0.) {
+    for (int i=1;i<28;i++){
+      float n = float(i), r = sqrt(n / 28.) * soft * .02;
+      pe += peopleAt(s + vec2(cos(n*2.39996) / IMG, sin(n*2.39996)) * r);
+    }
+    pe /= 28.;
+  }
+  float behind = (1. - ti.a) * (1. - pe.a);
+#else
   float behind = 1. - texture2D(dep, wrap(q)).g;          // speakers, names and title stand in front of the sun
+#endif
   float turn = ang + t * .055;
   vec2 r1 = vec2(cos(turn), sin(turn)), r2 = vec2(cos(ang - t*.034), sin(ang - t*.034));
   float shafts = smoothstep(.42, .8, noise(r1*5.5 + 3.)) * .75 + smoothstep(.45, .85, noise(r2*11. + 9.)) * .5;
-  float rays = shafts * exp(-dist*1.75) * smoothstep(.0, .09, dist) * breathe * smoothstep(.93, .66, q.y);
+  // scrolling turns the sun up: it grows behind everyone first, and only at the end is too bright to look at
+  float g = smoothstep(.02, .85, p), flood = smoothstep(0., 1., clamp(smoothstep(.5, 1., p)*2.7 - dist*1.15 - (1. - behind)*.6, 0., 1.));
+  float hot = smoothstep(.22, .62, c.r) * behind;
+#ifdef LAYERED
+  c *= 1. + g * .9 + smoothstep(.22, .62, c.r) * g * 2.2;
+  c = (c * (1. - ti.a) + ti.rgb) * (1. - pe.a) + pe.rgb;
+  vec2 to = normalize(L - s + 1e-4) * .008, sd = vec2(-to.y, to.x);
+  float open = 1. - (mask(s + to) + mask(s + to*.4 + sd) + mask(s + to*.4 - sd)) / 3.;
+  float shade = 0., jit = hash(gl_FragCoord.xy);           // letters and shoulders cut the light into beams
+  for (int i=0;i<8;i++) shade += mask(s + (L - s) * (float(i) + jit) * .085);
+  shade = 1. - .1 * shade;
+#else
+  float shade = 1.;
+  c *= 1. + behind * g * .9 + hot * g * 2.2;               // the wall and its golden cracks catch the light
+  vec2 to = normalize(L - q + 1e-4) * .011, sd = vec2(-to.y, to.x);
+  float open = 1. - (texture2D(dep, wrap(q + to)).g + texture2D(dep, wrap(q + to*.4 + sd)).g + texture2D(dep, wrap(q + to*.4 - sd)).g) / 3.;
+#endif
+  c += vec3(1., .72, .36) * (1. - behind) * open * g * 1.1 * RIM;  // a lit edge on whoever stands in front of it
+  float rays = shafts * exp(-dist*mix(1.75, .75, g)) * smoothstep(.0, .09, dist) * breathe * smoothstep(.93, .66, q.y) * shade;
   vec2 dv = vec2(s.x*IMG, s.y);
   float dust = (embers(dv*1.3 + 2., 22., .12) + embers(dv*1.3 + 7., 38., .16)) * smoothstep(.05, .35, rays);
-  c += vec3(1., .66, .30) * (exp(-dist*7.5)*.12*breathe + rays*.62 + dust*.8) * behind;
+  c += mix(vec3(1., .66, .30), vec3(1., .7, .46), g) * (exp(-dist*mix(7.5, 1.7, g))*mix(.12, 1.25, g*g)*breathe + rays*(.62 + g*1.1) + dust*.8) * behind;
 
   float fog = fbm(vec2(s.x*4. - t*.05, s.y*7. + t*.02));
   fog = smoothstep(.42, .85, fog) * smoothstep(.45,.68,s.y) * smoothstep(1.,.75,s.y);
+#ifdef LAYERED
+  c += vec3(.62,.36,.17) * fog * .4 * mix(.3, 1., behind);  // most of the mist hangs behind the speakers
+#else
   c += vec3(.62,.36,.17) * fog * .34 * (1. - smoothstep(.5,.66,d)*.75);
+#endif
 
   vec2 e = vec2(s.x*IMG, s.y);
-  c += vec3(1.,.55,.18) * (embers(e, 9., .35) + embers(e+4.3, 16., .5)*.7 + embers(e+9.1, 26., .7)*.45);
+  c += vec3(1.,.55,.18) * (embers(e, 9., .35) + (embers(e+4.3, 16., .5)*.7 + embers(e+9.1, 26., .7)*.45) * FAR);
 
-  float bloom = smoothstep(0., 1., clamp(p*2.5 - .35 - dist*.75, 0., 1.));
-  bloom = max(bloom, smoothstep(.8, .98, p));
-  gl_FragColor = vec4(mix(c, vec3(.953,.804,.51), bloom), 1.);
+  // over-exposure: light piles up near the sun and spills over the figures, until all of it is the next section's gold
+  const vec3 GOLD = vec3(.953, .804, .51);
+  c = c * (1. + flood*2.5) + vec3(1., .72, .44) * flood * flood * (2.2 + 2.5*flood) * mix(.6, 1., behind);
+  vec3 cap = mix(vec3(1., .95, .84), GOLD, flood);
+  c = mix(c, cap * (1. - exp(-c / cap * 1.25)), g);
+  gl_FragColor = vec4(mix(c, GOLD, smoothstep(.93, 1., p)), 1.);
 }`;
 
 function gorge() {
@@ -286,25 +347,32 @@ function gorge() {
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
     return s;
   };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, shader(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-  gl.attachShader(pr, shader(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
-  gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
-  const u = n => gl.getUniformLocation(pr, n);
-  const U = { res: u('res'), mouse: u('mouse'), t: u('t'), p: u('p'), IMG: u('IMG'), L: u('L'), fit: u('fit') };
-  gl.uniform1i(u('img'), 0); gl.uniform1i(u('dep'), 1);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const made = {};
+  let U = null;
+  const use = name => {                       // the two posters are drawn differently: one program each, built when needed
+    if (!made[name]) {
+      const pr = gl.createProgram(), at = { pr };
+      gl.attachShader(pr, shader(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+      gl.attachShader(pr, shader(gl.FRAGMENT_SHADER, (name === 'wide' ? '#define LAYERED\n' : '') + FRAG));
+      gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); gl.useProgram(pr);
+      for (const n of ['res', 'mouse', 't', 'p', 'IMG', 'L', 'fit']) at[n] = gl.getUniformLocation(pr, n);
+      ['img', 'dep', 'fig'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i));
+      made[name] = at;
+    }
+    U = made[name]; gl.useProgram(U.pr);
+  };
 
-  const slots = [gl.createTexture(), gl.createTexture()];
+  const slots = [0, 1, 2].map(() => gl.createTexture());
   const load = (src, unit) => new Promise((ok, no) => {
     const im = new Image();
     im.onload = () => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, slots[unit]);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
       for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
         [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       ok();
@@ -337,8 +405,9 @@ function gorge() {
     const name = want(); if (name === asked) return;
     asked = name; cv.classList.remove('on');
     const tex = await fetchTex(name); if (asked !== name) return;
-    await Promise.all([load(tex.color, 0), load(tex.depth, 1)]); if (asked !== name) return;
-    poster = name; size(); go(); cv.classList.add('on');
+    const maps = name === 'wide' ? [tex.bg, tex.title, tex.people] : [tex.color, tex.depth];
+    await Promise.all(maps.map(load)); if (asked !== name) return;
+    poster = name; use(name); size(); go(); cv.classList.add('on');
   };
   const draw = now => {
     raf = 0;

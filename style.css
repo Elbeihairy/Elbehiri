@@ -48,7 +48,7 @@ nav a:hover{color:var(--light)}
 .hero-btn{position:absolute;left:50%;top:min(91.5%,calc(100% - 58px));translate:-50% 0}
 
 /* 2. the light */
-.ayah{height:210vh;color:#2a1407;background:linear-gradient(var(--light) 70%,#c07a35 88%,var(--night))}
+.ayah{position:relative;margin-top:-1px;height:210vh;color:#2a1407;background:linear-gradient(var(--light) 70%,#c07a35 88%,var(--night))}
 .ayah-stage{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:26px;text-align:center;padding:80px var(--gutter)}
 .quran{font:400 clamp(34px,5.6vw,80px)/2.05 "Amiri Quran","Traditional Arabic","Times New Roman",serif;max-width:17em;text-wrap:balance}
