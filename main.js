@@ -12,35 +12,54 @@ const quran = $('#quran'), ayah = $('.ayah');
 quran.innerHTML = quran.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
 const words = [...quran.children];
 
-/* ---------- the recitation: once on hover, then only when asked ---------- */
+/* ---------- the recitation: plays once on every visit to the ayah ---------- */
 {
-  const audio = $('#recitation'), btn = $('#listen');
+  const audio = $('#recitation'), btn = $('#listen'), word = btn.querySelector('b'), stage = $('.ayah-stage');
   const LABEL = { idle: 'Play', blocked: 'Play', paused: 'Resume', playing: 'Pause', ended: 'Replay' };
-  let heard = false, raf = 0, fade = 0;
-  const state = s => { btn.dataset.state = s; btn.setAttribute('aria-label', LABEL[s] + ' the recitation'); };
+  let hover = false, inView = false, due = true, stopped = false, raf = 0, fade = 0;
+  const state = s => {
+    btn.dataset.state = s; btn.setAttribute('aria-label', LABEL[s] + ' the recitation');
+    word.textContent = s === 'blocked' ? 'Click to listen' : 'Listen';
+  };
   const tick = () => {
     btn.style.setProperty('--left', 1 - (audio.duration ? audio.currentTime / audio.duration : 0));
     raf = audio.paused ? 0 : requestAnimationFrame(tick);
   };
   const play = () => {
     clearInterval(fade); audio.volume = 1;
-    return audio.play().then(() => { heard = true; }, () => { if (!heard) state('blocked'); });
+    return audio.play().then(() => { due = false; }, e => { if (e.name === 'NotAllowedError') state('blocked'); });
   };
-  audio.addEventListener('play', () => { state('playing'); if (!raf) tick(); });
-  audio.addEventListener('pause', () => { if (!audio.ended) state(heard ? 'paused' : 'blocked'); });
+  // once per visit, unless the visitor paused it themselves
+  const greet = () => { if (hover && inView && due && !stopped && audio.paused) play(); };
+  audio.addEventListener('play', () => { if (!raf) tick(); });
+  audio.addEventListener('playing', () => state('playing'));
+  audio.addEventListener('pause', () => { if (!audio.ended) state('paused'); });
   audio.addEventListener('ended', () => { state('ended'); btn.style.setProperty('--left', 0); });
-  btn.addEventListener('click', () => audio.paused ? play() : audio.pause());
-  // browsers refuse sound before the first click on the page; until one succeeds, each hover asks again
-  $('#verse').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !heard && audio.paused) play(); });
-  // moving on to another section lowers it gently
+  btn.addEventListener('click', () => {
+    if (audio.paused) { stopped = false; play(); } else { stopped = true; audio.pause(); }
+  });
+  stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !hover) { hover = true; greet(); } });
+  stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = true; greet(); } });
+  stage.addEventListener('pointerleave', () => { hover = false; });
+  // browsers refuse sound until the first click or key press on the page: if they refused, that first one starts it
+  const unlock = e => {
+    if (btn.contains(e.target) || btn.dataset.state !== 'blocked' || !inView) return;
+    play();
+  };
+  addEventListener('click', unlock); addEventListener('keydown', unlock);
+  // moving on to another section lowers it gently, and the next visit may play again
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting || audio.paused) return;
+    inView = e.intersectionRatio >= .5;
+    if (inView) return greet();
+    if (e.intersectionRatio > .15) return;
+    due = true;
+    if (audio.paused) return;
     clearInterval(fade);
     fade = setInterval(() => {
       if (audio.volume > .06) audio.volume -= .05;
       if (audio.volume <= .06 || audio.paused) { clearInterval(fade); audio.pause(); audio.volume = 1; }
     }, 50);
-  }, { threshold: .15 }).observe($('#verse'));
+  }, { threshold: [0, .15, .5] }).observe($('#verse'));
 }
 
 /* ---------- speakers: the lamp comes up on whoever is speaking ---------- */

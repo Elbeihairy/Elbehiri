@@ -141,7 +141,7 @@ h4{font-size:20px;font-weight:600;line-height:1.3}
 .evening-in{position:relative;max-width:1400px;margin:auto;padding:clamp(90px,14vw,200px) var(--gutter);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px clamp(24px,6vw,90px)}
 .evening ul{margin:-20px -24px}
 .evening li{padding:20px 24px;border:1px solid transparent}
-@media(hover:hover){.evening li:hover{border-color:var(--brass)}}
+
 .evening strong{display:block;font:400 clamp(24px,2.4vw,32px)/1.2 var(--display);color:var(--brass);margin-bottom:8px}
 
 .evening::before{-webkit-mask:linear-gradient(90deg,#000 60%,transparent 97%);mask:linear-gradient(90deg,#000 60%,transparent 97%)}
@@ -197,6 +197,24 @@ form .btn:disabled{filter:saturate(.3) brightness(.7);cursor:default}
 .status{align-self:center;color:var(--light)}
 .status:empty{display:none}
 
+/* the policies: carved panels, three over four */
+.policies{padding:clamp(60px,8vw,120px) var(--gutter);max-width:1400px;margin:auto}
+.policies ul{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 28px;margin:clamp(12px,2vw,28px) -28px 0}
+.policies li{grid-column:span 3;padding:28px;border:1px solid transparent}
+
+.policies li:nth-child(-n+3){grid-column:span 4}
+.policies h3{font-size:25px;line-height:1.2;color:var(--brass);margin:18px 0 10px}
+.policies p{font-size:15.5px;line-height:1.65}
+.policies a{color:var(--light);text-underline-offset:4px}
+.policies svg{display:block;fill:none;stroke:var(--light);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.policies text{fill:var(--light);stroke:none;font:400 15px var(--display)}
+.policies .star{fill:#2a180d;stroke:var(--brass);stroke-width:1}
+
+/* frames: under the pointer the four sides draw themselves clockwise, and retrace when it leaves */
+@media(hover:hover){
+  .evening li,.policies li{background:linear-gradient(var(--brass),var(--brass)) 0 0/0 1px,linear-gradient(var(--brass),var(--brass)) 100% 0/1px 0,linear-gradient(var(--brass),var(--brass)) 100% 100%/0 1px,linear-gradient(var(--brass),var(--brass)) 0 100%/1px 0;background-repeat:no-repeat;background-origin:border-box;transition:background-size .45s cubic-bezier(.4,0,.2,1)}
+  .evening li:hover,.policies li:hover{background-size:100% 1px,1px 100%,100% 1px,1px 100%;transition-duration:.75s}
+}
 /* the pattern, in two places only */
 .girih{position:absolute;inset:0;pointer-events:none}
 .on-light{background:url(assets/pattern-bronze.webp) center/300px;opacity:.3;-webkit-mask:radial-gradient(ellipse 70% 66%,transparent 62%,#000 125%);mask:radial-gradient(ellipse 70% 66%,transparent 62%,#000 125%)}
@@ -225,6 +243,12 @@ footer a{display:inline-block;padding:4px 0}
   .cities a{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;min-height:0;align-content:center}
   .cities b{grid-column:1}.cities span{grid-column:1;grid-row:2;font-size:15px}
   .cities em{grid-column:2;grid-row:1/3}
+}
+@media(max-width:1100px){.policies li,.policies li:nth-child(-n+3){grid-column:span 6}.policies li:last-child{grid-column:1/-1}}
+@media(max-width:640px){
+  .policies ul{grid-template-columns:minmax(0,1fr);gap:44px 0;margin:32px 0 0}
+  .policies li,.policies li:nth-child(-n+3){grid-column:1/-1;padding:0;border:0;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px 16px;align-items:center}
+  .policies svg{width:56px;height:56px}.policies h3{margin:0;font-size:23px}.policies p{grid-column:1/-1}
 }
 @media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}form .btn{justify-self:stretch}}
 /* no pointer to hover with: every row carries its own city */
