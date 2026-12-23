@@ -1,0 +1,162 @@
+:root{
+  color-scheme:dark;
+  --night:#120a06;      /* canyon shadow */
+  --umber:#24140b;      /* lit rock */
+  --sand:#f0dfc3;       /* text */
+  --dust:#c4a786;       /* quiet text */
+  --brass:#e3bf7c;      /* the FAQR lettering */
+  --light:#f3cd82;      /* the opening in the gorge */
+  --gutter:max(5vw,20px);
+  --display:"Marcellus","Palatino Linotype",Georgia,serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--sand);font:400 17px/1.65 Montserrat,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p,ul{margin:0}
+ul{list-style:none;padding:0}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h2{font:400 clamp(32px,4.6vw,60px)/1.08 var(--display);color:var(--brass);text-wrap:balance}
+:focus-visible{outline:3px solid var(--light);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-60px;z-index:30;background:var(--light);color:var(--night);padding:10px 16px}
+.skip:focus{top:12px}
+
+/* the button borrows the notched plaque under the poster title */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 34px;
+  background:linear-gradient(#f3d596,#c9954c);color:#1d0f06;font-weight:600;text-decoration:none;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);transition:filter .2s}
+.btn:hover{filter:brightness(1.14)}
+.btn:focus-visible{outline:0;background:#fff}
+.btn.small{min-height:44px;padding:0 24px;font-size:15px}
+
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:28px;
+  padding:8px var(--gutter);transition:background-color .3s}
+header.solid{background:var(--night)}
+.brand{font:400 19px/1.2 var(--display);color:var(--brass);text-decoration:none;margin-right:auto}
+nav{display:flex;gap:26px;font-size:15px;font-weight:500}
+nav a{text-decoration:none;padding:10px 0}
+nav a:hover{color:var(--light)}
+
+/* 1. the gorge */
+.hero{height:230vh}
+.hero-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
+.hero-img,#gorge{position:absolute;inset:0;width:100%;height:100%}
+.hero-img{object-fit:cover;max-width:none}
+#gorge{opacity:0;transition:opacity .6s}
+#gorge.on{opacity:1}
+.hero-btn{position:absolute;left:50%;top:min(91.5%,calc(100% - 58px));translate:-50% 0}
+
+/* 2. the light */
+.ayah{height:210vh;color:#2a1407;background:linear-gradient(var(--light) 70%,#c07a35 88%,var(--night))}
+.ayah-stage{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:26px;text-align:center;padding:80px var(--gutter)}
+.quran{font:400 clamp(34px,5.6vw,80px)/2.05 "Amiri Quran","Traditional Arabic","Times New Roman",serif;max-width:17em;text-wrap:balance}
+.quran span{opacity:var(--o,1)}
+.meaning{font:400 clamp(20px,2.2vw,30px)/1.4 var(--display);max-width:32em;text-wrap:balance}
+.ref{font-weight:600;font-size:15px}
+.verse{position:relative;display:flex;flex-direction:column;align-items:center;gap:inherit}
+
+/* the recitation: the star's own outline is the progress bar */
+.listen{display:flex;align-items:center;gap:12px;background:none;border:0;padding:4px 14px 4px 4px;color:inherit;font:400 18px/1.2 var(--display);cursor:pointer}
+.listen:focus-visible{outline-color:#2a1407}
+.listen b{font-weight:400}
+.listen b::after{content:"\00a0\00b7"}
+.track,.done{fill:none;stroke:currentColor;stroke-linejoin:round}
+.track{stroke-width:1;opacity:.4}
+.done{stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:var(--left,1);opacity:0}
+.listen:not([data-state=idle],[data-state=blocked]) .done{opacity:1}
+.ic{fill:currentColor;display:none}
+[data-state=idle] .play,[data-state=blocked] .play,[data-state=paused] .play,[data-state=playing] .pause,[data-state=ended] .again{display:block}
+.listen svg{transition:rotate .6s cubic-bezier(.3,.7,.2,1)}
+.listen:hover .track{opacity:.85}
+[data-state=blocked] svg{animation:ask 2.4s ease-in-out infinite}
+@keyframes ask{50%{scale:1.12}}
+
+.intro{padding:clamp(70px,11vw,150px) var(--gutter);display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,6vw,90px);align-items:end;max-width:1400px;margin:auto}
+.lead{font:400 clamp(26px,3.3vw,44px)/1.25 var(--display);color:var(--brass)}
+
+/* 3. the speakers */
+.speakers>h2{padding:0 var(--gutter) 40px;max-width:1400px;margin:auto}
+.lineup{--h:min(54svh,44vw);position:sticky;top:60px;z-index:5;height:var(--h);overflow:hidden;background:var(--night)}
+.lineup::after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,var(--night));pointer-events:none}
+.figure{position:relative;height:100%;aspect-ratio:1267/559;left:50%;translate:-50% 0;
+  width:max-content;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.figure img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.dim{filter:brightness(.34) saturate(.55)}
+/* stage lighting: one lamp fades down while the next comes up, nothing travels */
+.lit{opacity:0;transition:opacity .7s ease-in}
+.lit.on{opacity:1;transition:opacity .9s ease-out .12s}
+.figure button{position:absolute;top:0;height:100%;background:none;border:0;padding:0;cursor:pointer}
+.figure button:focus-visible{outline-offset:-4px}
+.talks{max-width:1400px;margin:auto;padding:0 var(--gutter)}
+.talks article{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(24px,6vw,90px);
+  min-height:62vh;padding:44px 0 90px;scroll-margin-top:calc(60px + min(54svh,44vw))}
+h3{font:400 clamp(30px,4vw,54px)/1.1 var(--display);color:var(--sand);text-wrap:balance}
+.topic{color:var(--brass);margin-top:14px;font-weight:500}
+h4{font-size:20px;font-weight:600;line-height:1.3}
+.role{color:var(--dust);margin:4px 0 14px}
+
+/* 4. the evening */
+.evening{position:relative}
+.evening::before{content:"";position:absolute;inset:0 45% 0 0;background:linear-gradient(var(--night),transparent 30%,transparent 70%,var(--night)),linear-gradient(90deg,transparent 25%,var(--night) 94%),url(assets/rock-left.webp) center/cover}
+.evening-in{position:relative;max-width:1400px;margin:auto;padding:clamp(90px,14vw,200px) var(--gutter);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px clamp(24px,6vw,90px)}
+.evening li{padding:0 0 38px}
+.evening strong{display:block;font:400 clamp(24px,2.4vw,32px)/1.2 var(--display);color:var(--brass);margin-bottom:8px}
+
+.evening::before{-webkit-mask:linear-gradient(90deg,#000 60%,transparent 97%);mask:linear-gradient(90deg,#000 60%,transparent 97%)}
+
+/* 5. the cities: each row opens its own photo as an eight-pointed star */
+.cities{padding:clamp(60px,9vw,130px) var(--gutter);max-width:1400px;margin:auto}
+[data-city=sydney]{--photo:url(assets/city-sydney.webp);--at:50% 66%}
+[data-city=melbourne]{--photo:url(assets/city-melbourne.webp);--at:50% 36%}
+[data-city=perth]{--photo:url(assets/city-perth.webp);--at:50% 52%}
+[data-city=malaysia]{--photo:url(assets/city-malaysia.webp);--at:50% 34%}
+.note{margin:18px 0 44px;color:var(--sand)}
+.cities a{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:20px;
+  min-height:clamp(150px,14.5vw,210px);text-decoration:none;border-top:1px solid #7a5230;transition:padding .45s}
+.cities li:last-child a{border-bottom:1px solid #7a5230}
+.photo{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .45s;background:linear-gradient(90deg,#120a06d9,#120a0673 45%,#120a0673 70%,#120a06bf),var(--photo) var(--at)/cover}
+.cities b{font:400 clamp(38px,7.4vw,104px)/1.1 var(--display);color:var(--sand);transition:color .3s}
+.cities span{color:var(--sand)}
+.cities em{font-style:normal;font-weight:600;color:var(--light);text-decoration:underline;text-underline-offset:5px}
+.cities a:focus-visible{outline-offset:-4px}
+.cities a:hover,.cities a:focus-visible{padding-inline:28px}
+.cities a:hover .photo,.cities a:focus-visible .photo{opacity:1;transition-duration:.15s}
+.cities a:hover b,.cities a:focus-visible b{color:var(--light)}
+
+/* the pattern, in two places only */
+.girih{position:absolute;inset:0;pointer-events:none}
+.on-light{background:url(assets/pattern-bronze.webp) center/300px;opacity:.3;-webkit-mask:radial-gradient(ellipse 70% 66%,transparent 62%,#000 125%);mask:radial-gradient(ellipse 70% 66%,transparent 62%,#000 125%)}
+.on-dark{background:url(assets/pattern-gold.webp) center 40%/300px;opacity:.13;-webkit-mask:radial-gradient(ellipse 48% 62% at 50% 42%,#000,transparent);mask:radial-gradient(ellipse 48% 62% at 50% 42%,#000,transparent)}
+/* 6. close */
+.close{position:relative;text-align:center;padding:clamp(50px,7vw,100px) var(--gutter) 110px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.close img{width:min(540px,80vw);margin-bottom:26px}
+.close>:not(.girih){position:relative}
+.close .btn{margin-top:12px}
+footer{border-top:1px solid #3a2414;padding:26px var(--gutter);display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between;color:var(--dust);font-size:15px}
+footer a{display:inline-block;padding:4px 0}
+
+@media(max-width:800px){
+  body{font-size:16px}
+  nav{display:none}
+  .intro,.evening-in,.talks article{grid-template-columns:minmax(0,1fr)}
+  .lineup{--h:min(38svh,54vw)}
+  .talks article{min-height:58vh;padding:28px 0 64px;align-content:start;scroll-margin-top:calc(60px + min(38svh,54vw))}
+  .evening::before{inset:0;-webkit-mask:none;mask:none;background:linear-gradient(var(--night),#120a06b8 25%,#120a06b8 75%,var(--night)),url(assets/rock-left.webp) center/cover}
+  .girih{background-size:200px}
+  .on-dark{-webkit-mask:linear-gradient(transparent,#000 25%,transparent 80%);mask:linear-gradient(transparent,#000 25%,transparent 80%)}
+  .cities a{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;min-height:0;align-content:center}
+  .cities b{grid-column:1}.cities span{grid-column:1;grid-row:2;font-size:15px}
+  .cities em{grid-column:2;grid-row:1/3}
+}
+/* no pointer to hover with: every row carries its own city */
+@media(hover:none){
+  .cities a,.cities a:hover{padding:30px 16px;margin-inline:-16px}
+  .photo{opacity:1;background-image:linear-gradient(90deg,#120a06e6 10%,#120a0680 60%,#120a06cc),var(--photo)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .hero,.ayah{height:auto}
+}
