@@ -108,10 +108,10 @@ h4{font-size:20px;font-weight:600;line-height:1.3}
 
 /* 5. the cities: each row opens its own photo as an eight-pointed star */
 .cities{padding:clamp(60px,9vw,130px) var(--gutter);max-width:1400px;margin:auto}
-[data-city=sydney]{--photo:url(assets/city-sydney.webp);--at:50% 66%}
-[data-city=melbourne]{--photo:url(assets/city-melbourne.webp);--at:50% 36%}
-[data-city=perth]{--photo:url(assets/city-perth.webp);--at:50% 52%}
-[data-city=malaysia]{--photo:url(assets/city-malaysia.webp);--at:50% 34%}
+[data-city=sydney]{--photo:url(assets/city-sydney.webp);--at:30% 50%}
+[data-city=melbourne]{--photo:url(assets/city-melbourne.webp);--at:56% 50%}
+[data-city=perth]{--photo:url(assets/city-perth.webp);--at:62% 50%}
+[data-city=malaysia]{--photo:url(assets/city-malaysia.webp);--at:78% 50%}
 .note{margin:18px 0 44px;color:var(--sand)}
 .cities a{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:20px;
   min-height:clamp(150px,14.5vw,210px);text-decoration:none;border-top:1px solid #7a5230;transition:padding .45s}
@@ -124,6 +124,28 @@ h4{font-size:20px;font-weight:600;line-height:1.3}
 .cities a:hover,.cities a:focus-visible{padding-inline:28px}
 .cities a:hover .photo,.cities a:focus-visible .photo{opacity:1;transition-duration:.15s}
 .cities a:hover b,.cities a:focus-visible b{color:var(--light)}
+
+/* the form */
+.notify{padding:clamp(40px,6vw,90px) var(--gutter) clamp(60px,9vw,130px);max-width:1400px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:36px clamp(24px,6vw,90px);align-items:start}
+.notify h2+p{margin-top:18px;max-width:30em}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px}
+fieldset{grid-column:1/-1;border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+legend{padding:0 0 10px;font-size:15px;color:var(--dust)}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+fieldset span{display:flex;align-items:center;min-height:48px;padding:0 26px;font:400 20px/1 var(--display);background:#3a2212;color:var(--sand);
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);transition:background-color .2s,color .2s}
+fieldset label:hover span{background:#5a3519}
+fieldset input:checked+span{background:var(--light);color:#1d0f06}
+fieldset input:focus-visible+span{background:#fff;color:#1d0f06}
+.field{display:block;font-size:15px;color:var(--dust)}
+.field input{display:block;width:100%;min-height:48px;padding:8px 0;font:400 18px/1.4 Montserrat,"Segoe UI",sans-serif;color:var(--sand);background:none;border:0;border-bottom:1px solid #8a6238;border-radius:0}
+.field input:focus{outline:0;border-bottom-color:var(--light);box-shadow:0 1px 0 var(--light)}
+.field input:-webkit-autofill{-webkit-text-fill-color:var(--sand);box-shadow:0 0 0 99px #24140b inset}
+form .btn{border:0;font:600 17px/1 Montserrat,"Segoe UI",sans-serif;cursor:pointer;justify-self:start}
+form .btn:disabled{filter:saturate(.3) brightness(.7);cursor:default}
+.status{align-self:center;color:var(--light)}
+.status:empty{display:none}
 
 /* the pattern, in two places only */
 .girih{position:absolute;inset:0;pointer-events:none}
@@ -140,6 +162,7 @@ footer a{display:inline-block;padding:4px 0}
 @media(max-width:800px){
   body{font-size:16px}
   nav{display:none}
+  .notify{grid-template-columns:minmax(0,1fr)}
   .intro,.evening-in,.talks article{grid-template-columns:minmax(0,1fr)}
   .lineup{--h:min(38svh,54vw)}
   .talks article{min-height:58vh;padding:28px 0 64px;align-content:start;scroll-margin-top:calc(60px + min(38svh,54vw))}
@@ -150,6 +173,7 @@ footer a{display:inline-block;padding:4px 0}
   .cities b{grid-column:1}.cities span{grid-column:1;grid-row:2;font-size:15px}
   .cities em{grid-column:2;grid-row:1/3}
 }
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}form .btn{justify-self:stretch}}
 /* no pointer to hover with: every row carries its own city */
 @media(hover:none){
   .cities a,.cities a:hover{padding:30px 16px;margin-inline:-16px}

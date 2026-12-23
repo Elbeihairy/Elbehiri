@@ -25,7 +25,7 @@
     <a href="#evening">The evening</a>
     <a href="#cities">Cities</a>
   </nav>
-  <a class="btn small" href="https://www.whiteflame.com/ramadanreset2027/#register">Notify me</a>
+  <a class="btn small" href="#notify">Notify me</a>
 </header>
 
 <main id="top">
@@ -35,7 +35,7 @@
     <img class="hero-img" src="assets/hero.webp" alt="The five FAQR speakers standing in a dark canyon, with golden light breaking through the gorge behind them. Presented by White Flame and MATW Project.">
     <canvas id="gorge" aria-hidden="true"></canvas>
     <h1 id="hero-title" class="sr">FAQR: The Poverty of the Human Condition. Ramadan Reset 2027</h1>
-    <a class="btn hero-btn" href="https://www.whiteflame.com/ramadanreset2027/#register">Notify me</a>
+    <a class="btn hero-btn" href="#notify">Notify me</a>
   </div>
 </section>
 
@@ -128,11 +128,35 @@
   <h2 id="cities-title">Evenings in the weeks just before Ramadan</h2>
   <p class="note">Dates and venues are to be confirmed. Register and you’ll be the first to know.</p>
   <ul>
-    <li><a data-city="sydney" href="https://www.whiteflame.com/ramadanreset2027/#register"><i class="photo" aria-hidden="true"></i><b>Sydney</b><span>Australia</span><em>Notify me</em></a></li>
-    <li><a data-city="melbourne" href="https://www.whiteflame.com/ramadanreset2027/#register"><i class="photo" aria-hidden="true"></i><b>Melbourne</b><span>Australia</span><em>Notify me</em></a></li>
-    <li><a data-city="perth" href="https://www.whiteflame.com/ramadanreset2027/#register"><i class="photo" aria-hidden="true"></i><b>Perth</b><span>Australia</span><em>Notify me</em></a></li>
-    <li><a data-city="malaysia" href="https://www.whiteflame.com/ramadanreset2027/#register"><i class="photo" aria-hidden="true"></i><b>Malaysia</b><span>City to be confirmed</span><em>Notify me</em></a></li>
+    <li><a data-city="sydney" href="#notify"><i class="photo" aria-hidden="true"></i><b>Sydney</b><span>Australia</span><em>Notify me</em></a></li>
+    <li><a data-city="melbourne" href="#notify"><i class="photo" aria-hidden="true"></i><b>Melbourne</b><span>Australia</span><em>Notify me</em></a></li>
+    <li><a data-city="perth" href="#notify"><i class="photo" aria-hidden="true"></i><b>Perth</b><span>Australia</span><em>Notify me</em></a></li>
+    <li><a data-city="malaysia" href="#notify"><i class="photo" aria-hidden="true"></i><b>Malaysia</b><span>City to be confirmed</span><em>Notify me</em></a></li>
   </ul>
+</section>
+
+<section class="notify" id="notify" aria-labelledby="notify-title">
+  <div>
+    <h2 id="notify-title">Be the first to be notified</h2>
+    <p>Choose your city and we’ll let you know when the date and venue are confirmed.</p>
+  </div>
+  <!-- Developer: set action to the registration endpoint. It receives a POST (multipart/form-data)
+       with city, name, email, phone and country, and should answer 2xx on success. -->
+  <form id="notify-form" action="" method="post">
+    <fieldset>
+      <legend>City</legend>
+      <label><input type="radio" name="city" value="Sydney" required><span>Sydney</span></label>
+      <label><input type="radio" name="city" value="Melbourne"><span>Melbourne</span></label>
+      <label><input type="radio" name="city" value="Perth"><span>Perth</span></label>
+      <label><input type="radio" name="city" value="Malaysia"><span>Malaysia</span></label>
+    </fieldset>
+    <label class="field" for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
+    <label class="field" for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+    <label class="field" for="f-phone">Phone number (optional)<input id="f-phone" name="phone" type="tel" autocomplete="tel"></label>
+    <label class="field" for="f-country">Country<input id="f-country" name="country" autocomplete="country-name" required></label>
+    <button class="btn" type="submit">Notify me</button>
+    <p class="status" id="notify-status" role="status"></p>
+  </form>
 </section>
 
 <section class="close" aria-labelledby="close-title">
@@ -140,7 +164,7 @@
   <img src="assets/logo.webp" alt="FAQR" width="1240" height="975" loading="lazy">
   <h2 id="close-title">Ramadan is coming. Come ready.</h2>
   <p id="count">Ramadan is expected around 8 February 2027, subject to moon sighting.</p>
-  <a class="btn" href="https://www.whiteflame.com/ramadanreset2027/#register">Notify me</a>
+  <a class="btn" href="#notify">Notify me</a>
 </section>
 
 </main>

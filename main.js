@@ -64,6 +64,37 @@ buttons.forEach(b => b.addEventListener('click', () => {
 }));
 ['wheel', 'touchmove'].forEach(n => addEventListener(n, release, { passive: true }));
 
+/* ---------- the form ---------- */
+{
+  const form = $('#notify-form'), say = $('#notify-status'), send = form.querySelector('[type=submit]'), country = form.elements.country;
+  let auto = '';
+  const fill = city => {                       // the city suggests the country, and never overwrites what was typed
+    if (country.value && country.value !== auto) return;
+    country.value = auto = city === 'Malaysia' ? 'Malaysia' : 'Australia';
+  };
+  form.querySelectorAll('[name=city]').forEach(r => r.addEventListener('change', () => fill(r.value)));
+  document.querySelectorAll('.cities a').forEach(a => a.addEventListener('click', () => {
+    const r = [...form.elements.city].find(x => x.value.toLowerCase() === a.dataset.city);
+    r.checked = true; fill(r.value); say.textContent = '';
+  }));
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const url = form.getAttribute('action');
+    if (!url) { say.textContent = 'Preview only: registration is not connected yet, so nothing was sent.'; return; }
+    send.disabled = true; say.textContent = 'Sending…';
+    try {
+      const res = await fetch(url, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw Error(res.status);
+      const city = form.elements.city.value;
+      form.reset(); auto = '';
+      say.textContent = `You’re on the list for ${city}. We’ll email you when the date is confirmed.`;
+    } catch {
+      say.textContent = 'That didn’t go through. Please check your connection and try again.';
+    }
+    send.disabled = false;
+  });
+}
+
 /* ---------- days left ---------- */
 {
   const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
