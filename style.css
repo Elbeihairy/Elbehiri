@@ -78,33 +78,83 @@ nav a:hover{color:var(--light)}
 
 /* 3. the speakers */
 .speakers>h2{padding:0 var(--gutter) 40px;max-width:1400px;margin:auto}
-.lineup{--h:min(54svh,44vw);position:sticky;top:60px;z-index:5;height:var(--h);overflow:hidden;background:var(--night)}
-.lineup::after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,var(--night));pointer-events:none}
-.figure{position:relative;height:100%;aspect-ratio:1267/559;left:50%;translate:-50% 0;
-  width:max-content;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.lineup{--h:min(42svh,96vw);position:sticky;top:60px;z-index:5;height:var(--h);overflow:hidden;background:var(--night)}
+.figure{position:relative;height:100%;aspect-ratio:1440/1460;left:50%;translate:-50% 0;
+  width:max-content;--m:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 12%,#000 94%,transparent);
+  -webkit-mask:var(--m);-webkit-mask-composite:source-in;mask:var(--m);mask-composite:intersect}
 .figure img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
 .dim{filter:brightness(.34) saturate(.55)}
 /* stage lighting: one lamp fades down while the next comes up, nothing travels */
 .lit{opacity:0;transition:opacity .7s ease-in}
 .lit.on{opacity:1;transition:opacity .9s ease-out .12s}
-.figure button{position:absolute;top:0;height:100%;background:none;border:0;padding:0;cursor:pointer}
-.figure button:focus-visible{outline-offset:-4px}
+.figure button{position:absolute;background:none;border:0;padding:0;pointer-events:none}
+.figure button:focus-visible{outline:0}
+/* pointing at a speaker: a gold line runs round them, like the cracks in the rock */
+.lit.near:not(.on){opacity:.5;transition:opacity .35s}
+.trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hit{fill:transparent;pointer-events:all;cursor:pointer}
+.line{fill:none;stroke:#ffdf9a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.1;stroke-dashoffset:1.05;opacity:0;transition:opacity .35s,stroke-dashoffset 0s .35s}
+.near .line{stroke-dashoffset:0;opacity:1;transition:opacity .15s,stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)}
+g.near{filter:drop-shadow(0 0 5px #f3b04f) drop-shadow(0 0 14px #e08a2a99)}
+.dots{display:none}
 .talks{max-width:1400px;margin:auto;padding:0 var(--gutter)}
 .talks article{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(24px,6vw,90px);
-  min-height:62vh;padding:44px 0 90px;scroll-margin-top:calc(60px + min(54svh,44vw))}
+  min-height:62vh;padding:44px 0 90px}
 h3{font:400 clamp(30px,4vw,54px)/1.1 var(--display);color:var(--sand);text-wrap:balance}
 .topic{color:var(--brass);margin-top:14px;font-weight:500}
 h4{font-size:20px;font-weight:600;line-height:1.3}
 .role{color:var(--dust);margin:4px 0 14px}
 
+/* wide screens: the words on the left, the speakers on the right */
+@media(min-width:801px){
+  .show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:0 clamp(24px,4vw,70px);max-width:1560px;margin:auto;padding:0 var(--gutter)}
+  .lineup{order:2;top:0;height:100vh;height:100svh;padding-top:64px;display:grid;place-items:center;overflow:visible;background:none}
+  .figure{left:0;translate:none;height:auto;width:min(100%,calc((100svh - 84px)*0.9863))}
+  .talks{margin:0;padding:0;max-width:none}
+  .talks article{grid-template-columns:minmax(0,1fr);gap:clamp(20px,4vh,38px);align-content:center;min-height:100svh;padding:80px 0 30px}
+  .talks h3{font-size:clamp(30px,min(3.7vw,7.4vh),58px)}
+}
+/* and with room to spare, the words change in place while the light moves */
+@media(min-width:801px) and (min-height:600px){
+  .show{height:400vh}
+  .talks{position:sticky;top:0;height:100vh;height:100svh;display:grid}
+  .dots{display:flex;flex-direction:column;align-items:center;position:absolute;z-index:2;top:calc(50% + 32px);translate:0 -50%;left:calc(var(--gutter)*-.5 - 14px)}
+  .dots button{position:relative;display:grid;place-items:center;width:28px;height:28px;padding:0;background:none;border:0;cursor:pointer;transition:height .45s cubic-bezier(.2,.7,.2,1)}
+  .dots i{position:relative;width:8px;height:8px;border-radius:4px;background:#7a5a36;overflow:hidden;transition:height .45s cubic-bezier(.2,.7,.2,1),background-color .2s}
+  .dots i::after{content:"";position:absolute;inset:0;background:var(--light);transform:scaleY(var(--fill,0));transform-origin:top}
+  .dots button:hover i{background:var(--brass)}
+  .dots [aria-current=true]{height:68px}
+  .dots [aria-current=true] i{height:52px}
+  .dots span{position:absolute;left:34px;padding:6px 14px;background:#3a2212;color:var(--sand);font:500 15px/1.4 Montserrat,"Segoe UI",sans-serif;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .2s}
+  .dots button:hover span,.dots button:focus-visible span{opacity:1;visibility:visible}
+  .more{margin-top:8px;fill:none;stroke:var(--brass);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s;animation:nudge 1.9s ease-in-out infinite}
+  .last .more{opacity:0}
+  .talks article{grid-area:1/1;min-height:0;opacity:0;translate:0 14px;pointer-events:none;transition:opacity .3s,translate .3s}
+  .talks article.on{opacity:1;translate:none;pointer-events:auto;transition:opacity .6s .25s,translate .6s cubic-bezier(.2,.7,.2,1) .25s}
+}
+
+@keyframes nudge{50%{translate:0 6px}}
+
 /* 4. the evening */
 .evening{position:relative}
-.evening::before{content:"";position:absolute;inset:0 45% 0 0;background:linear-gradient(var(--night),transparent 30%,transparent 70%,var(--night)),linear-gradient(90deg,transparent 25%,var(--night) 94%),url(assets/rock-left.webp) center/cover}
+.evening::before{content:"";position:absolute;inset:0 45% 0 0;background:linear-gradient(var(--night),transparent 22%,transparent 78%,var(--night)),linear-gradient(90deg,transparent 25%,var(--night) 94%),url(assets/girih-brass.webp) center/cover}
 .evening-in{position:relative;max-width:1400px;margin:auto;padding:clamp(90px,14vw,200px) var(--gutter);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px clamp(24px,6vw,90px)}
-.evening li{padding:0 0 38px}
+.evening ul{margin:-20px -24px}
+.evening li{padding:20px 24px;border:1px solid transparent}
+@media(hover:hover){.evening li:hover{border-color:var(--brass)}}
 .evening strong{display:block;font:400 clamp(24px,2.4vw,32px)/1.2 var(--display);color:var(--brass);margin-bottom:8px}
 
 .evening::before{-webkit-mask:linear-gradient(90deg,#000 60%,transparent 97%);mask:linear-gradient(90deg,#000 60%,transparent 97%)}
+
+/* wide screens: all five fit in one view, whatever its height */
+@media(min-width:801px){
+  .evening{scroll-margin-top:-64px}
+  .evening-in{min-height:100vh;min-height:100svh;padding-block:80px 28px;align-content:center;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+  .evening ul{margin-block:0;display:flex;flex-direction:column;min-height:min(100svh - 108px,860px)}
+  .evening h2{padding-top:clamp(12px,2.6vh,34px)}
+  .evening li{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(7px,1.4vh,20px);font-size:clamp(14.5px,2.2vh,18px);line-height:1.65}
+  .evening strong{font-size:clamp(20px,3.3vh,32px);margin-bottom:clamp(4px,1.1vh,12px)}
+}
 
 /* 5. the cities: each row opens its own photo as an eight-pointed star */
 .cities{padding:clamp(60px,9vw,130px) var(--gutter);max-width:1400px;margin:auto}
@@ -151,6 +201,9 @@ form .btn:disabled{filter:saturate(.3) brightness(.7);cursor:default}
 .girih{position:absolute;inset:0;pointer-events:none}
 .on-light{background:url(assets/pattern-bronze.webp) center/300px;opacity:.3;-webkit-mask:radial-gradient(ellipse 70% 66%,transparent 62%,#000 125%);mask:radial-gradient(ellipse 70% 66%,transparent 62%,#000 125%)}
 .on-dark{background:url(assets/pattern-gold.webp) center 40%/300px;opacity:.13;-webkit-mask:radial-gradient(ellipse 48% 62% at 50% 42%,#000,transparent);mask:radial-gradient(ellipse 48% 62% at 50% 42%,#000,transparent)}
+/* the pointer lights the part of the pattern it is over */
+.torch{background:url(assets/pattern-gold.webp) center 40%/300px;opacity:0;transition:opacity .9s;--m:radial-gradient(circle 380px at var(--x,50%) var(--y,50%),#000,#000a 25%,#0005 50%,#0001 78%,transparent);-webkit-mask:var(--m);mask:var(--m)}
+.torch.on{opacity:.2}
 /* 6. close */
 .close{position:relative;text-align:center;padding:clamp(50px,7vw,100px) var(--gutter) 110px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .close img{width:min(540px,80vw);margin-bottom:26px}
@@ -162,11 +215,11 @@ footer a{display:inline-block;padding:4px 0}
 @media(max-width:800px){
   body{font-size:16px}
   nav{display:none}
+  .evening ul{margin:-18px 0}.evening li{padding:18px 0;border-width:1px 0}
   .notify{grid-template-columns:minmax(0,1fr)}
   .intro,.evening-in,.talks article{grid-template-columns:minmax(0,1fr)}
-  .lineup{--h:min(38svh,54vw)}
-  .talks article{min-height:58vh;padding:28px 0 64px;align-content:start;scroll-margin-top:calc(60px + min(38svh,54vw))}
-  .evening::before{inset:0;-webkit-mask:none;mask:none;background:linear-gradient(var(--night),#120a06b8 25%,#120a06b8 75%,var(--night)),url(assets/rock-left.webp) center/cover}
+  .talks article{min-height:58vh;padding:28px 0 64px;align-content:start;scroll-margin-top:min(42svh,96vw)}
+  .evening::before{inset:0;-webkit-mask:none;mask:none;background:linear-gradient(var(--night),#120a06c4 15%,#120a06c4 85%,var(--night)),url(assets/girih-brass.webp) center/cover}
   .girih{background-size:200px}
   .on-dark{-webkit-mask:linear-gradient(transparent,#000 25%,transparent 80%);mask:linear-gradient(transparent,#000 25%,transparent 80%)}
   .cities a{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;min-height:0;align-content:center}

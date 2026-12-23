@@ -46,22 +46,73 @@ const words = [...quran.children];
 /* ---------- speakers: the lamp comes up on whoever is speaking ---------- */
 const lineup = $('.lineup'), figure = $('#figure');
 const talks = [...document.querySelectorAll('.talks article')];
-const buttons = [...figure.querySelectorAll('button')], lamps = [...figure.querySelectorAll('.lit')];
+const buttons = [...document.querySelectorAll('#show button')], lamps = [...figure.querySelectorAll('.lit')];
+const show = $('#show'), inPlace = matchMedia('(min-width:801px) and (min-height:600px)');
+const dots = [...document.querySelectorAll('#dots button')];
 let current = null, aim = null, settle = 0;
 function shine(t) {
   if (t === current) return;
   current = t;
   lamps.forEach(l => l.classList.toggle('on', l.dataset.who === t.id));
+  talks.forEach(a => a.classList.toggle('on', a === t));
   buttons.forEach(b => b.setAttribute('aria-current', b.dataset.go === t.id));
 }
 // after a click the page scrolls past other talks: hold the light on the chosen one until it stops
 const release = () => { aim = null; };
 const hold = () => { clearTimeout(settle); settle = setTimeout(release, 220); };
-buttons.forEach(b => b.addEventListener('click', () => {
-  const t = document.getElementById(b.dataset.go);
+function goTo(id) {
+  const t = document.getElementById(id);
   aim = t; shine(t); hold();
-  t.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-}));
+  const behavior = calm ? 'auto' : 'smooth';
+  if (!inPlace.matches) return t.scrollIntoView({ behavior });
+  const r = show.getBoundingClientRect();
+  scrollTo({ top: scrollY + r.top + (talks.indexOf(t) + .5) / talks.length * (r.height - innerHeight), behavior });
+}
+buttons.forEach(b => b.addEventListener('click', () => goTo(b.dataset.go)));
+
+/* pointing at a speaker draws a line of light round them */
+{
+  const people = [...figure.querySelectorAll('.trace g')];
+  let near = null, tour = 0;
+  const point = id => {
+    if (id === near) return;
+    near = id;
+    people.forEach(g => g.classList.toggle('near', g.dataset.who === id));
+    lamps.forEach(l => l.classList.toggle('near', l.dataset.who === id));
+  };
+  const stopTour = () => { clearInterval(tour); tour = 0; };
+  people.forEach(g => {
+    g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { stopTour(); point(g.dataset.who); } });
+    g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') point(null); });
+    g.addEventListener('click', () => { stopTour(); point(null); goTo(g.dataset.who); });
+  });
+  figure.querySelectorAll('button').forEach(b => {
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) point(b.dataset.go); });
+    b.addEventListener('blur', () => point(null));
+  });
+  // the first time they come into view the line visits each of them once: they can be chosen
+  const seen = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    if (calm || near) return;
+    const order = talks.map(t => t.id); let i = 0;
+    point(order[i++]);
+    tour = setInterval(() => { point(order[i++] || null); if (i > order.length) stopTour(); }, 750);
+  }, { threshold: .75 });
+  seen.observe(figure);
+}
+
+/* ---------- the closing pattern lights up under the pointer ---------- */
+{
+  const close = $('.close'), torch = $('.torch');
+  close.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = close.getBoundingClientRect();
+    torch.style.setProperty('--x', e.clientX - r.left + 'px'); torch.style.setProperty('--y', e.clientY - r.top + 'px');
+    torch.classList.add('on');
+  });
+  close.addEventListener('pointerleave', () => torch.classList.remove('on'));
+}
 ['wheel', 'touchmove'].forEach(n => addEventListener(n, release, { passive: true }));
 
 /* ---------- the form ---------- */
@@ -132,22 +183,30 @@ function onScroll() {
     const p = progress(ayah) * 1.5;          // finished before the stage lets go
     words.forEach((w, i) => w.style.setProperty('--o', .22 + .78 * clamp(p * words.length - i + .6)));
   }
+  if (inPlace.matches) {                       // each dot fills while its speaker is on
+    const at = progress(show) * talks.length;
+    dots.forEach((d, i) => d.style.setProperty('--fill', clamp(at - i)));
+    $('#dots').classList.toggle('last', at >= talks.length - 1);
+  }
   if (aim) return hold();
-  const line = lineup.getBoundingClientRect().bottom + innerHeight * .2;
+  if (inPlace.matches) return shine(talks[Math.min(talks.length - 1, Math.floor(progress(show) * talks.length))]);
+  const line = innerWidth > 800 ? innerHeight * .5 : lineup.getBoundingClientRect().bottom + innerHeight * .2;
   shine(talks.filter(t => t.getBoundingClientRect().top < line).pop() || talks[0]);
 }
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 onScroll();
 
-/* ---------- the gorge: the poster with depth, fog, embers and a walk to the light ---------- */
+/* ---------- the rock: the poster with depth, fog, embers and a walk to the light ---------- */
+// two posters; L is the glowing crack above Shaykh Belal, where the rays start and the scroll leads
+const POSTER = { wide: { ratio: 2720 / 1530, light: [.495, .406] }, tall: { ratio: 1440 / 2720, light: [.4927, .3727] } };
 const FRAG = `
 precision highp float;
 uniform sampler2D img, dep;
 uniform vec2 res, mouse;
-uniform float t, p;
-const vec2 L = vec2(.567, .235);            // the opening in the rock
-const float IMG = 2720. / 1530.;
+uniform float t, p, IMG;
+uniform vec2 L;
+uniform vec4 fit;
 float hash(vec2 v){ v = fract(v * vec2(123.34, 456.21)); v += dot(v, v + 45.32); return fract(v.x * v.y); }
 float noise(vec2 v){ vec2 i = floor(v), f = fract(v); f = f*f*(3.-2.*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -164,8 +223,7 @@ float embers(vec2 v, float scale, float speed){
 }
 void main(){
   vec2 uv = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / res;
-  float asp = res.x / res.y;
-  vec2 s = vec2((uv.x - .5) * asp / IMG + .5, uv.y);
+  vec2 s = uv * fit.xy + fit.zw;
   vec2 q = L + (s - L) / (1. + p * 1.1);
   float d = .5;
   for (int i=0;i<5;i++){                    // near rock rushes past, far rock barely moves
@@ -174,7 +232,7 @@ void main(){
   }
   vec3 c = texture2D(img, wrap(q)).rgb;
   float over = max(max(-q.x, q.x - 1.), 0.);
-  c *= 1. - smoothstep(0., .16, over);
+  c *= (1. - smoothstep(0., .16, over)) * (1. - smoothstep(0., .04, q.y - 1.));
 
   vec2 a = (s - L) * vec2(IMG, 1.);
   float dist = length(a), ang = atan(a.y, a.x);
@@ -183,7 +241,7 @@ void main(){
   float turn = ang + t * .055;
   vec2 r1 = vec2(cos(turn), sin(turn)), r2 = vec2(cos(ang - t*.034), sin(ang - t*.034));
   float shafts = smoothstep(.42, .8, noise(r1*5.5 + 3.)) * .75 + smoothstep(.45, .85, noise(r2*11. + 9.)) * .5;
-  float rays = shafts * exp(-dist*1.75) * smoothstep(.0, .09, dist) * breathe;
+  float rays = shafts * exp(-dist*1.75) * smoothstep(.0, .09, dist) * breathe * smoothstep(.93, .66, q.y);
   vec2 dv = vec2(s.x*IMG, s.y);
   float dust = (embers(dv*1.3 + 2., 22., .12) + embers(dv*1.3 + 7., 38., .16)) * smoothstep(.05, .35, rays);
   c += vec3(1., .66, .30) * (exp(-dist*7.5)*.12*breathe + rays*.62 + dust*.8) * behind;
@@ -203,7 +261,7 @@ void main(){
 function gorge() {
   const cv = $('#gorge'), hero = $('.hero');
   const gl = cv.getContext('webgl', { antialias: false, powerPreference: 'high-performance' });
-  if (!gl || !window.FAQR_TEX) return;               // the still poster stays in place
+  if (!gl) return;               // the still poster stays in place
   const shader = (type, src) => {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
@@ -218,14 +276,15 @@ function gorge() {
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
   gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
   const u = n => gl.getUniformLocation(pr, n);
-  const U = { res: u('res'), mouse: u('mouse'), t: u('t'), p: u('p') };
+  const U = { res: u('res'), mouse: u('mouse'), t: u('t'), p: u('p'), IMG: u('IMG'), L: u('L'), fit: u('fit') };
   gl.uniform1i(u('img'), 0); gl.uniform1i(u('dep'), 1);
 
+  const slots = [gl.createTexture(), gl.createTexture()];
   const load = (src, unit) => new Promise((ok, no) => {
     const im = new Image();
     im.onload = () => {
       gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.bindTexture(gl.TEXTURE_2D, slots[unit]);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
       for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
         [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -234,11 +293,33 @@ function gorge() {
     im.onerror = no; im.src = src;
   });
 
-  let tx = 0, ty = 0, mx = 0, my = 0, sp = 0, shown = true, raf = 0, last = 0;
+  let poster = null, asked = null, tx = 0, ty = 0, mx = 0, my = 0, sp = 0, shown = true, raf = 0, last = 0;
   const size = () => {
     const r = Math.min(devicePixelRatio || 1, 1.75);
     cv.width = Math.round(cv.clientWidth * r); cv.height = Math.round(cv.clientHeight * r);
     gl.viewport(0, 0, cv.width, cv.height);
+    if (!poster) return;
+    const { ratio, light } = POSTER[poster], asp = cv.width / cv.height;
+    let w = asp / ratio, h = 1, y = 0;
+    if (poster === 'tall' && w > 1) { h = 1 / w; w = 1; y = (1 - h) * .15; }        // fill the width, trim top and bottom
+    if (poster === 'wide' && w < .8) { h = .8 / w; w = .8; }                       // squarish windows: keep all five in view
+    gl.uniform4f(U.fit, w, h, .5 - w / 2, y);
+    gl.uniform1f(U.IMG, ratio); gl.uniform2f(U.L, light[0], light[1]);
+  };
+  // the textures travel as scripts, one file per poster, so a phone never downloads the wide one
+  const want = () => cv.clientWidth / cv.clientHeight <= .8 ? 'tall' : 'wide';
+  const fetchTex = name => new Promise((ok, no) => {
+    if (window.FAQR_TEX && FAQR_TEX[name]) return ok(FAQR_TEX[name]);
+    const s = document.createElement('script');
+    s.src = `assets/textures-${name}.js`; s.onload = () => ok(FAQR_TEX[name]); s.onerror = no;
+    document.head.append(s);
+  });
+  const dress = async () => {
+    const name = want(); if (name === asked) return;
+    asked = name; cv.classList.remove('on');
+    const tex = await fetchTex(name); if (asked !== name) return;
+    await Promise.all([load(tex.color, 0), load(tex.depth, 1)]); if (asked !== name) return;
+    poster = name; size(); go(); cv.classList.add('on');
   };
   const draw = now => {
     raf = 0;
@@ -256,9 +337,8 @@ function gorge() {
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
-  Promise.all([load(FAQR_TEX.color, 0), load(FAQR_TEX.depth, 1)]).then(() => {
-    size(); go(); cv.classList.add('on');
-    addEventListener('resize', () => { size(); go(); });
+  dress().then(() => {
+    addEventListener('resize', () => { size(); go(); dress().catch(() => {}); });
     new IntersectionObserver(([e]) => { shown = e.isIntersecting; if (shown) go(); }).observe(hero);
     if (calm) return;
     addEventListener('pointermove', e => {

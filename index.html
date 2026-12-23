@@ -32,7 +32,10 @@
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-stage">
-    <img class="hero-img" src="assets/hero.webp" alt="The five FAQR speakers standing in a dark canyon, with golden light breaking through the gorge behind them. Presented by White Flame and MATW Project.">
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset="assets/hero-tall.webp">
+      <img class="hero-img" src="assets/hero.webp" alt="FAQR: The Poverty of the Human Condition. The five speakers stand before a dark rock wall split by glowing golden cracks.">
+    </picture>
     <canvas id="gorge" aria-hidden="true"></canvas>
     <h1 id="hero-title" class="sr">FAQR: The Poverty of the Human Condition. Ramadan Reset 2027</h1>
     <a class="btn hero-btn" href="#notify">Notify me</a>
@@ -68,23 +71,39 @@
 
 <section class="speakers" id="speakers" aria-labelledby="speakers-title">
   <h2 id="speakers-title">Five voices, five lenses on our need for Allah</h2>
+  <div class="show" id="show">
   <div class="lineup">
     <div class="figure" id="figure">
-      <img class="dim" src="assets/speakers.webp" alt="The five speakers side by side" width="1267" height="559">
-      <img class="lit on" data-who="umm-jamaal" src="assets/lit-umm-jamaal.webp" alt="" width="1267" height="560">
-      <img class="lit" data-who="moodi" src="assets/lit-moodi.webp" alt="" width="1267" height="560">
-      <img class="lit" data-who="mariam" src="assets/lit-mariam.webp" alt="" width="1267" height="560">
-      <img class="lit" data-who="ramia" src="assets/lit-ramia.webp" alt="" width="1267" height="560">
-      <img class="lit" data-who="belal" src="assets/lit-belal.webp" alt="" width="1267" height="560">
-      <button type="button" data-go="umm-jamaal" style="left:27.5%;width:13.5%" aria-label="Shaykha Umm Jamaal ud-Din"></button>
-      <button type="button" data-go="moodi" style="left:59%;width:14.5%" aria-label="Moodi Dennaoui"></button>
-      <button type="button" data-go="mariam" style="left:74%;width:17%" aria-label="Mariam Ardati"></button>
-      <button type="button" data-go="ramia" style="left:10%;width:17%" aria-label="Ramia Abdo Sultan"></button>
-      <button type="button" data-go="belal" style="left:41.5%;width:17%" aria-label="Shaykh Belal Assaad"></button>
+      <img class="dim" src="assets/speakers.webp" alt="The five speakers together" width="1440" height="1460">
+      <img class="lit on" data-who="umm-jamaal" src="assets/lit-umm-jamaal.webp" alt="" width="1440" height="1460">
+      <img class="lit" data-who="moodi" src="assets/lit-moodi.webp" alt="" width="1440" height="1460">
+      <img class="lit" data-who="mariam" src="assets/lit-mariam.webp" alt="" width="1440" height="1460">
+      <img class="lit" data-who="ramia" src="assets/lit-ramia.webp" alt="" width="1440" height="1460">
+      <img class="lit" data-who="belal" src="assets/lit-belal.webp" alt="" width="1440" height="1460">
+      <button type="button" data-go="umm-jamaal" style="left:2%;width:26%;top:62%;height:38%" aria-label="Shaykha Umm Jamaal ud-Din"></button>
+      <button type="button" data-go="moodi" style="left:49%;width:27%;top:50%;height:50%" aria-label="Moodi Dennaoui"></button>
+      <button type="button" data-go="mariam" style="left:76%;width:23%;top:62%;height:38%" aria-label="Mariam Ardati"></button>
+      <button type="button" data-go="ramia" style="left:28%;width:21%;top:51%;height:49%" aria-label="Ramia Abdo Sultan"></button>
+      <button type="button" data-go="belal" style="left:26%;width:52%;top:6%;height:44%" aria-label="Shaykh Belal Assaad"></button>
+      <svg class="trace" viewBox="0 0 1440 1460" aria-hidden="true">
+        <g data-who="belal"><path class="hit" d="M656 127L625 166L615 259L602 286L611 364L624 407L629 469L593 500L568 505L476 544L461 557L447 579L399 841L396 893L421 914L463 915L473 910L479 894L473 848L475 762L482 738L490 726L522 701L547 692L571 691L600 698L624 711L642 731L658 757L672 824L669 907L687 921L719 936L774 941L851 896L866 865L865 851L845 799L841 743L849 715L883 684L927 679L958 682L974 693L997 756L1002 823L997 855L981 894L983 907L995 918L1045 942L1071 943L1099 867L1101 850L1089 736L1068 647L1062 601L1052 572L1041 557L1011 540L868 476L819 432L818 395L839 355L849 312L843 285L847 185L831 157L796 126L755 113L714 111L692 121Z"/><path class="hit" d="M885 375H1110V458H885Z"/><path class="line" pathLength="1" d="M475 864L473 851L473 832L476 814L477 804L475 761L477 749L483 736L490 726L509 709L519 703L542 693L560 691L571 691L594 696L607 701L629 715L646 736L658 757L665 779L667 802L672 824L672 848L670 864"/><path class="line" pathLength="1" d="M866 865L867 858L865 851L855 827L846 801L845 781L841 757L841 741L843 729L847 719L853 709L877 687L889 682L913 679L927 679L959 683L972 691L979 701L984 722L997 757L998 784L1002 801L1002 821L999 843L997 854L994 864"/><path class="line" pathLength="1" d="M1100 865L1101 848L1098 823L1091 780L1090 742L1083 715L1079 688L1068 647L1062 601L1052 572L1047 563L1041 557L1011 540L980 528L934 504L868 476L843 456L830 442L820 433L818 429L817 422L818 395L821 388L839 356L844 332L849 314L848 305L844 293L843 285L847 244L847 190L846 181L840 169L831 157L804 132L796 126L788 122L762 114L721 110L708 112L692 121L669 123L654 128L648 133L638 145L627 162L625 167L621 187L620 207L616 223L615 259L612 270L603 281L602 298L607 331L610 343L611 365L617 390L624 407L626 443L630 460L628 471L624 476L610 485L593 500L568 505L521 527L476 544L461 557L445 582L439 607L418 723L409 782L405 816L400 834L396 864"/></g>
+        <g data-who="umm-jamaal"><path class="hit" d="M333 835L296 828L266 833L236 850L217 875L210 903L205 988L195 1033L130 1125L105 1182L86 1259L88 1282L105 1303L141 1308L155 1322L175 1309L229 1310L247 1324L265 1317L255 1278L278 1261L274 1203L324 1139L389 1022L383 903L377 877L360 852Z"/><path class="hit" d="M135 1248H395V1380H135Z"/><path class="line" pathLength="1" d="M273 1215L274 1206L276 1200L301 1170L314 1150L322 1141L332 1126L347 1092L372 1047L386 1029L389 1020L389 1000L383 951L383 902L375 871L369 862L363 854L355 847L345 840L325 832L299 828L288 828L274 831L262 835L250 840L233 853L218 874L213 886L210 903L206 958L205 988L195 1034L190 1043L175 1065L138 1112L131 1123L106 1180L97 1214"/></g>
+        <g data-who="mariam"><path class="hit" d="M1157 833L1125 845L1100 865L1089 885L1080 933L1081 970L1096 1016L1112 1108L1111 1143L1120 1165L1117 1202L1122 1213L1142 1231L1149 1266L1180 1288L1191 1308L1241 1312L1250 1324L1258 1326L1270 1309L1302 1301L1362 1241L1370 1225L1366 1192L1345 1135L1286 1103L1262 1078L1259 1053L1268 1017L1273 953L1268 908L1256 878L1239 854L1214 839L1190 832Z"/><path class="hit" d="M1135 1248H1290V1340H1135Z"/><path class="line" pathLength="1" d="M1369 1215L1366 1193L1354 1152L1346 1136L1337 1128L1313 1118L1286 1103L1268 1088L1261 1077L1259 1067L1259 1053L1268 1017L1269 997L1273 974L1273 955L1268 911L1264 896L1259 883L1244 860L1230 848L1217 840L1205 836L1192 833L1180 832L1160 833L1140 838L1122 847L1106 859L1097 870L1090 884L1088 891L1087 911L1081 931L1081 970L1094 1006L1097 1021L1105 1077L1112 1109L1111 1143L1118 1160L1120 1166L1120 1176L1117 1191L1116 1200L1119 1208L1123 1214"/></g>
+        <g data-who="ramia"><path class="hit" d="M615 697L573 685L545 685L510 700L480 727L466 827L470 896L461 958L454 965L413 974L396 987L382 1022L359 1055L326 1121L278 1186L274 1248L281 1265L331 1270L346 1287L420 1286L437 1280L466 1256L488 1248L521 1212L541 1200L595 1186L684 1174L700 1162L707 1049L720 992L711 980L686 966L668 944L679 848L672 776L663 750L644 721Z"/><path class="hit" d="M460 1248H700V1340H460Z"/><path class="line" pathLength="1" d="M519 1214L526 1209L546 1199L572 1194L587 1188L596 1186L615 1184L629 1181L651 1181L665 1179L687 1173L697 1166L701 1160L703 1153L703 1101L707 1049L720 998L720 990L715 984L706 976L686 967L670 947L668 942L667 930L669 910L674 894L677 881L679 850L679 825L678 816L674 800L672 776L664 752L644 720L630 706L615 697L606 693L570 684L546 685L518 695L504 704L495 713L486 721L480 728L477 737L475 759L471 780L470 810L466 827L466 849L470 883L470 896L469 905L463 926L462 952L460 959L457 963L453 965L424 971L413 974L403 981L395 989L390 998L386 1012L382 1022L369 1039L340 1089L326 1121L300 1159L277 1187L274 1196L274 1214"/></g>
+        <g data-who="moodi"><path class="hit" d="M910 671L870 683L842 715L836 728L832 752L838 802L858 846L858 891L833 913L799 919L760 943L731 968L715 995L700 1047L696 1154L714 1205L745 1237L763 1247L781 1251L886 1252L915 1259L935 1272L1000 1270L1029 1261L1049 1244L1078 1241L1113 1220L1125 1179L1119 1107L1104 1010L1083 963L1069 948L1002 913L992 903L1011 806L1005 781L1006 756L985 696L962 676Z"/><path class="hit" d="M880 1248H1070V1340H880Z"/><path class="line" pathLength="1" d="M1116 1215L1118 1200L1124 1183L1125 1162L1121 1144L1121 1121L1119 1107L1112 1075L1109 1041L1104 1013L1099 997L1085 966L1073 951L1048 936L1002 913L993 906L991 901L992 894L996 880L1000 856L1007 838L1011 813L1010 801L1005 780L1007 761L1005 754L991 721L986 698L982 691L978 686L969 679L959 675L938 674L917 670L886 675L872 681L865 688L856 700L843 714L837 726L832 751L837 782L838 802L842 815L855 836L858 846L860 857L860 880L858 891L841 907L833 913L826 916L809 916L799 919L781 928L758 944L739 960L730 970L723 979L713 999L700 1048L696 1095L696 1151L698 1160L706 1174L711 1200L715 1207L722 1215"/></g>
+      </svg>
     </div>
   </div>
 
   <div class="talks">
+    <nav class="dots" id="dots" aria-label="Speakers">
+      <button type="button" data-go="umm-jamaal" aria-label="Shaykha Umm Jamaal ud-Din"><i></i><span aria-hidden="true">Shaykha Umm Jamaal ud-Din</span></button>
+      <button type="button" data-go="moodi" aria-label="Moodi Dennaoui"><i></i><span aria-hidden="true">Moodi Dennaoui</span></button>
+      <button type="button" data-go="mariam" aria-label="Mariam Ardati"><i></i><span aria-hidden="true">Mariam Ardati</span></button>
+      <button type="button" data-go="ramia" aria-label="Ramia Abdo Sultan"><i></i><span aria-hidden="true">Ramia Abdo Sultan</span></button>
+      <button type="button" data-go="belal" aria-label="Shaykh Belal Assaad"><i></i><span aria-hidden="true">Shaykh Belal Assaad</span></button>
+      <svg class="more" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+    </nav>
     <article id="umm-jamaal">
       <div><h3>Allah Al-Ghani: The Reality of Our Need</h3><p class="topic">Divine sufficiency and human dependency</p></div>
       <div><h4>Shaykha Umm Jamaal ud-Din</h4><p class="role">Scholar, teacher and international speaker</p>
@@ -111,6 +130,7 @@
       <p>A globally renowned Islamic speaker with more than 27 years of da’wah and community lectures. He holds a Degree in Shari’ah and Da’wah from the Ad-Da’wah Wal-Irshad University Institute in Tripoli, Lebanon, and is a registered Imam and Marriage Celebrant with the Australian Federation of Islamic Councils and the Australian Governor-General’s Office.</p></div>
     </article>
   </div>
+  </div>
 </section>
 
 <section class="evening" id="evening" aria-labelledby="evening-title">
@@ -118,8 +138,10 @@
     <h2 id="evening-title">What to expect</h2>
     <ul>
       <li><strong>A five-part journey through Faqr</strong> From Allah Al-Ghani and the reality of our need, through the body, our mortality and our duty to others, to the illusion of self-sufficiency.</li>
-      <li><strong>Reminders you can use</strong> Honest, heartfelt and rooted in the Qur’an, with practical steps to carry into every fast.</li>
+      <li><strong>Five voices, five lenses</strong> Shaykha Umm Jamaal ud-Din on faith, Moodi Dennaoui on the body, Mariam Ardati on our mortality, Ramia Abdo Sultan on our duty to others, and Shaykh Belal Assaad closing on the heart.</li>
+      <li><strong>Reminders you can use</strong> Honest, heartfelt reminders rooted in the Qur’an, with practical steps to carry into every fast.</li>
       <li><strong>A calm, immersive atmosphere</strong> Reflection, community and renewal, with male, female and family seating.</li>
+      <li><strong>Four evenings before Ramadan</strong> Evenings in Sydney, Melbourne, Perth and Malaysia, in the weeks just before Ramadan.</li>
     </ul>
   </div>
 </section>
@@ -161,6 +183,7 @@
 
 <section class="close" aria-labelledby="close-title">
   <div class="girih on-dark" aria-hidden="true"></div>
+  <div class="girih torch" aria-hidden="true"></div>
   <img src="assets/logo.webp" alt="FAQR" width="1240" height="975" loading="lazy">
   <h2 id="close-title">Ramadan is coming. Come ready.</h2>
   <p id="count">Ramadan is expected around 8 February 2027, subject to moon sighting.</p>
@@ -174,7 +197,6 @@
   <p><a href="https://www.whiteflame.com/">whiteflame.com</a></p>
 </footer>
 
-<script src="assets/textures.js" defer></script>
 <script src="main.js" defer></script>
 </body>
 </html>
